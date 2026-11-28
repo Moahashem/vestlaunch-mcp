@@ -712,6 +712,43 @@ async function getFflRenewals(cfg: Cfg, rawArgs: Record<string, unknown>): Promi
   };
 }
 
+// --- SMART TOOL: get_ffl_leadsimple_placement ---
+// LeadSimple -> VestLaunch move, dry run (Mo, 2026-11-28). Reads the native CRM endpoint
+// /api/v1/analytics/ffl-leadsimple-placement. READ-ONLY: the run only reads LeadSimple,
+// AppFolio and VestLaunch; it imports and writes nothing.
+const FFL_PLACEMENT_TOOL_NAME = "get_ffl_leadsimple_placement";
+const FFL_PLACEMENT_TOOL_DESC =
+  "FFL only, read only. Dry run of moving open LeadSimple items into VestLaunch: every open item of " +
+  "processes 01, 02, 03, 04, 05, 08, 09 and 12 crossed with AppFolio (source of truth), with the " +
+  "VestLaunch stage it should land in, the facts behind it (each naming its source), whether to import, " +
+  "skip (done in AppFolio or already open in VestLaunch) or ask a person, and the AppFolio fixes where " +
+  "LeadSimple holds the newer fact. A run takes minutes: pass refresh=true to start one, then call again " +
+  "without it to read the latest finished report (status ready / running / none / failed). " +
+  "view=summary leaves out the per item list. Nothing is imported or written to LeadSimple, AppFolio or VestLaunch.";
+const FFL_PLACEMENT_TOOL_SCHEMA = {
+  type: "object" as const,
+  properties: {
+    refresh: { type: "boolean" as const, description: "true = start a new run (answers at once; read the result a few minutes later)." },
+    view: { type: "string" as const, enum: ["summary", "full"], description: "summary = counts, human calls and AppFolio fixes only. Default full." },
+  },
+  additionalProperties: false,
+};
+
+async function getFflLeadsimplePlacement(cfg: Cfg, rawArgs: Record<string, unknown>): Promise<unknown> {
+  const query: Record<string, string> = {};
+  if (rawArgs.refresh === true) query.refresh = "1";
+  if (rawArgs.view === "summary") query.view = "summary";
+  const resp = await crmRequest<Record<string, unknown>>(cfg, "GET", "/api/v1/analytics/ffl-leadsimple-placement", query);
+  if (!resp.success) {
+    throw new Error(
+      `ffl-leadsimple-placement endpoint failed (HTTP ${resp.statusCode}): ${resp.error}. ` +
+        "This tool needs GET /api/v1/analytics/ffl-leadsimple-placement deployed, an FFL key with scope properties:read (or *), " +
+        "and FFL_LEADSIMPLE_CHECK_ENABLED on.",
+    );
+  }
+  return { ...(resp.data as Record<string, unknown>), source: "native:/api/v1/analytics/ffl-leadsimple-placement" };
+}
+
 // --- SMART TOOL: get_ffl_delinquency ---
 // Thin-agent / smart-tools (D13). Returns FFL delinquency metrics (Company Numbers
 // row 14, B14-F14) computed server-side from AppFolio, dummy accounts EXCLUDED. Reads
@@ -1891,6 +1928,7 @@ async function buildServer(cfg: Cfg, toolFilter: Set<string> | null): Promise<Se
   const includeFflOccTool = !toolFilter || toolFilter.has(FFL_OCC_TOOL_NAME);
   const includeFflGuestCardTool = !toolFilter || toolFilter.has(FFL_GUESTCARD_TOOL_NAME);
   const includeFflRenTool = !toolFilter || toolFilter.has(FFL_REN_TOOL_NAME);
+  const includeFflPlacementTool = !toolFilter || toolFilter.has(FFL_PLACEMENT_TOOL_NAME);
   const includeFflDelTool = !toolFilter || toolFilter.has(FFL_DEL_TOOL_NAME);
   const includeDelWorklistTool = !toolFilter || toolFilter.has(DEL_WORKLIST_TOOL_NAME);
   const includeFflHomesTool = !toolFilter || toolFilter.has(FFL_HOMES_TOOL_NAME);
@@ -1945,6 +1983,9 @@ async function buildServer(cfg: Cfg, toolFilter: Set<string> | null): Promise<Se
         : []),
       ...(includeFflRenTool
         ? [{ name: FFL_REN_TOOL_NAME, description: FFL_REN_TOOL_DESC, inputSchema: FFL_REN_TOOL_SCHEMA }]
+        : []),
+      ...(includeFflPlacementTool
+        ? [{ name: FFL_PLACEMENT_TOOL_NAME, description: FFL_PLACEMENT_TOOL_DESC, inputSchema: FFL_PLACEMENT_TOOL_SCHEMA }]
         : []),
       ...(includeFflDelTool
         ? [{ name: FFL_DEL_TOOL_NAME, description: FFL_DEL_TOOL_DESC, inputSchema: FFL_DEL_TOOL_SCHEMA }]
@@ -2097,6 +2138,23 @@ async function buildServer(cfg: Cfg, toolFilter: Set<string> | null): Promise<Se
         return {
           content: [
             { type: "text", text: `Error invoking ${FFL_GUESTCARD_TOOL_NAME}: ${err instanceof Error ? err.message : String(err)}` },
+          ],
+          isError: true,
+        };
+      }
+    }
+
+    if (name === FFL_PLACEMENT_TOOL_NAME) {
+      if (!includeFflPlacementTool) {
+        return { content: [{ type: "text", text: `Unknown tool: ${name}` }], isError: true };
+      }
+      try {
+        const result = await getFflLeadsimplePlacement(cfg, (rawArgs ?? {}) as Record<string, unknown>);
+        return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+      } catch (err) {
+        return {
+          content: [
+            { type: "text", text: `Error invoking ${FFL_PLACEMENT_TOOL_NAME}: ${err instanceof Error ? err.message : String(err)}` },
           ],
           isError: true,
         };

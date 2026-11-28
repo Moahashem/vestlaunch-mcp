@@ -734,6 +734,52 @@ const FFL_PLACEMENT_TOOL_SCHEMA = {
   additionalProperties: false,
 };
 
+// --- SMART TOOLS: LeadSimple import (Monday cutover) ---
+// Preview is read only. The run is refused by the CRM unless FFL_LEADSIMPLE_IMPORT_ENABLED
+// is on, confirm equals the reviewed dry run's generatedAt, and processes are named.
+const FFL_IMPORT_PLAN_TOOL_NAME = "get_ffl_leadsimple_import_plan";
+const FFL_IMPORT_PLAN_TOOL_DESC =
+  "FFL only, read only. What the LeadSimple import would do with the latest stored placement dry run: " +
+  "per item ready, blocked (with the reason) or already imported, for 03 Leasing, 08 Renewals and 12 Off Boarding. " +
+  "tracks (optional) previews the off boarding track per LeadSimple id. Writes nothing.";
+const FFL_IMPORT_PLAN_TOOL_SCHEMA = {
+  type: "object" as const,
+  properties: {
+    tracks: { type: "object" as const, description: "Optional { leadsimpleId: 'standard' | 'selling' | 'listing_only' } for off boarding items." },
+  },
+  additionalProperties: false,
+};
+const FFL_IMPORT_RUN_TOOL_NAME = "run_ffl_leadsimple_import";
+const FFL_IMPORT_RUN_TOOL_DESC =
+  "FFL only. WRITES to VestLaunch: imports open LeadSimple items into FFL Ops at the stage the reviewed dry run proposed. " +
+  "Only on Mo's explicit yes. The CRM refuses unless FFL_LEADSIMPLE_IMPORT_ENABLED is on, confirm equals the dry run's " +
+  "generatedAt, and processes names which of 03, 08, 12 to import (each process's own switch must be on). Sends nothing.";
+const FFL_IMPORT_RUN_TOOL_SCHEMA = {
+  type: "object" as const,
+  properties: {
+    confirm: { type: "string" as const, description: "The reviewed dry run's generatedAt, exactly." },
+    processes: { type: "array" as const, items: { type: "string" as const, enum: ["03", "08", "12"] }, description: "Which processes to import." },
+    tracks: { type: "object" as const, description: "Off boarding track per LeadSimple id: 'standard' | 'selling' | 'listing_only'." },
+  },
+  required: ["confirm", "processes"],
+  additionalProperties: false,
+};
+
+async function getFflLeadsimpleImportPlan(cfg: Cfg, rawArgs: Record<string, unknown>): Promise<unknown> {
+  const query: Record<string, string> = {};
+  if (rawArgs.tracks && typeof rawArgs.tracks === "object") query.tracks = JSON.stringify(rawArgs.tracks);
+  const resp = await crmRequest<Record<string, unknown>>(cfg, "GET", "/api/v1/ops/leadsimple-import", query);
+  if (!resp.success) throw new Error(`leadsimple-import plan failed (HTTP ${resp.statusCode}): ${resp.error}`);
+  return { ...(resp.data as Record<string, unknown>), source: "native:/api/v1/ops/leadsimple-import" };
+}
+
+async function runFflLeadsimpleImport(cfg: Cfg, rawArgs: Record<string, unknown>): Promise<unknown> {
+  const body = { confirm: rawArgs.confirm, processes: rawArgs.processes, tracks: rawArgs.tracks ?? {} };
+  const resp = await crmRequest<Record<string, unknown>>(cfg, "POST", "/api/v1/ops/leadsimple-import", undefined, body);
+  if (!resp.success) throw new Error(`leadsimple-import refused or failed (HTTP ${resp.statusCode}): ${resp.error}`);
+  return { ...(resp.data as Record<string, unknown>), source: "native:/api/v1/ops/leadsimple-import" };
+}
+
 async function getFflLeadsimplePlacement(cfg: Cfg, rawArgs: Record<string, unknown>): Promise<unknown> {
   const query: Record<string, string> = {};
   if (rawArgs.refresh === true) query.refresh = "1";
@@ -1929,6 +1975,8 @@ async function buildServer(cfg: Cfg, toolFilter: Set<string> | null): Promise<Se
   const includeFflGuestCardTool = !toolFilter || toolFilter.has(FFL_GUESTCARD_TOOL_NAME);
   const includeFflRenTool = !toolFilter || toolFilter.has(FFL_REN_TOOL_NAME);
   const includeFflPlacementTool = !toolFilter || toolFilter.has(FFL_PLACEMENT_TOOL_NAME);
+  const includeFflImportPlanTool = !toolFilter || toolFilter.has(FFL_IMPORT_PLAN_TOOL_NAME);
+  const includeFflImportRunTool = !toolFilter || toolFilter.has(FFL_IMPORT_RUN_TOOL_NAME);
   const includeFflDelTool = !toolFilter || toolFilter.has(FFL_DEL_TOOL_NAME);
   const includeDelWorklistTool = !toolFilter || toolFilter.has(DEL_WORKLIST_TOOL_NAME);
   const includeFflHomesTool = !toolFilter || toolFilter.has(FFL_HOMES_TOOL_NAME);
@@ -1986,6 +2034,12 @@ async function buildServer(cfg: Cfg, toolFilter: Set<string> | null): Promise<Se
         : []),
       ...(includeFflPlacementTool
         ? [{ name: FFL_PLACEMENT_TOOL_NAME, description: FFL_PLACEMENT_TOOL_DESC, inputSchema: FFL_PLACEMENT_TOOL_SCHEMA }]
+        : []),
+      ...(includeFflImportPlanTool
+        ? [{ name: FFL_IMPORT_PLAN_TOOL_NAME, description: FFL_IMPORT_PLAN_TOOL_DESC, inputSchema: FFL_IMPORT_PLAN_TOOL_SCHEMA }]
+        : []),
+      ...(includeFflImportRunTool
+        ? [{ name: FFL_IMPORT_RUN_TOOL_NAME, description: FFL_IMPORT_RUN_TOOL_DESC, inputSchema: FFL_IMPORT_RUN_TOOL_SCHEMA }]
         : []),
       ...(includeFflDelTool
         ? [{ name: FFL_DEL_TOOL_NAME, description: FFL_DEL_TOOL_DESC, inputSchema: FFL_DEL_TOOL_SCHEMA }]
@@ -2138,6 +2192,40 @@ async function buildServer(cfg: Cfg, toolFilter: Set<string> | null): Promise<Se
         return {
           content: [
             { type: "text", text: `Error invoking ${FFL_GUESTCARD_TOOL_NAME}: ${err instanceof Error ? err.message : String(err)}` },
+          ],
+          isError: true,
+        };
+      }
+    }
+
+    if (name === FFL_IMPORT_PLAN_TOOL_NAME) {
+      if (!includeFflImportPlanTool) {
+        return { content: [{ type: "text", text: `Unknown tool: ${name}` }], isError: true };
+      }
+      try {
+        const result = await getFflLeadsimpleImportPlan(cfg, (rawArgs ?? {}) as Record<string, unknown>);
+        return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+      } catch (err) {
+        return {
+          content: [
+            { type: "text", text: `Error invoking ${FFL_IMPORT_PLAN_TOOL_NAME}: ${err instanceof Error ? err.message : String(err)}` },
+          ],
+          isError: true,
+        };
+      }
+    }
+
+    if (name === FFL_IMPORT_RUN_TOOL_NAME) {
+      if (!includeFflImportRunTool) {
+        return { content: [{ type: "text", text: `Unknown tool: ${name}` }], isError: true };
+      }
+      try {
+        const result = await runFflLeadsimpleImport(cfg, (rawArgs ?? {}) as Record<string, unknown>);
+        return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+      } catch (err) {
+        return {
+          content: [
+            { type: "text", text: `Error invoking ${FFL_IMPORT_RUN_TOOL_NAME}: ${err instanceof Error ? err.message : String(err)}` },
           ],
           isError: true,
         };

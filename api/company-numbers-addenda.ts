@@ -155,6 +155,9 @@ export const ONBOARDING_ORIENTATION_ADDENDUM = [
   "have an overdue step come back as listed_open_steps_line: AFTER blanking unused rows, write",
   "it in column A of the first row after the roster (or in A99 after the overflow line when",
   "all 48 rows are used), then read it back.",
+  "STALL TEXT (2026-12-10): column K gets the row's stalled.text VERBATIM (e.g. 'orientation ·",
+  "2d late'), blank when stalled is null. The number is days PAST that step's due day, not days",
+  "since signing, so never rewrite it as 'Nd' alone.",
 ].join(" ");
 
 /** For the ShowMojo agent: tenant-in-place flags on the to-list (Mo, 2026-11-24). */

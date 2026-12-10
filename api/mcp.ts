@@ -1035,7 +1035,8 @@ const FFL_ONBOARDING_TOOL_DESC =
   "complete or not. Returns { in_flight, stalled_count, rows, exited, stall_thresholds, sources, " +
   "diagnostics, as_of, source }. Each row: { ownerName, propertyAddress, signedAt, daysSinceSigned, " +
   "intake ('done' | '<n>%' | 'not started'), intakeDoneAt, orientation, inLeadSimple, onMarket, " +
-  "pmOnlyWaiting, rented, stalled ({ stage, label, daysOverdue } or null), serviceTypeAssumed, " +
+  "pmOnlyWaiting, rented, stalled ({ stage, label, daysOverdue, text } or null; daysOverdue is days PAST the step's due day; " +
+  "write text, e.g. 'orientation · 2d late', verbatim in column K), serviceTypeAssumed, " +
   "orientationHeld (column L: write ☑ when true, ☐ when false), leadsimpleApplies (false for TP_ONLY: " +
   "write 'n/a (TP only)' in column G) }. listed_open_steps_line (string or null) names listed " +
   "homes that left the roster with a step still overdue: write it verbatim in column A of the " +

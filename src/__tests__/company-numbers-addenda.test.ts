@@ -78,7 +78,10 @@ describe("Company Numbers 11/24 fixes (Mo)", () => {
     expect(OCCUPANCY_K4_ADDENDUM).toMatch(/K4 BLANK/);
     expect(OCCUPANCY_K4_ADDENDUM).toMatch(/never change how I4 or J4/);
     expect(OCCUPANCY_K4_ADDENDUM).toMatch(/doors_added_this_month/);
-    expect(ONBOARDING_ORIENTATION_ADDENDUM).toMatch(/A51:L78/);
+    expect(ONBOARDING_ORIENTATION_ADDENDUM).toMatch(/A51:L98/);
+    expect(ONBOARDING_ORIENTATION_ADDENDUM).toMatch(/A99/);
+    expect(ONBOARDING_ORIENTATION_ADDENDUM).not.toMatch(/L78/);
+    expect(ONBOARDING_ORIENTATION_ADDENDUM).toMatch(/listed_open_steps_line/);
     expect(SHOWMOJO_FLAGS_ADDENDUM).toMatch(/D20 and E20 are unchanged/);
     expect(SHOWMOJO_FLAGS_ADDENDUM).toMatch(/days vacant/);
   });

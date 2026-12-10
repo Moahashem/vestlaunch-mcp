@@ -147,10 +147,14 @@ export const OCCUPANCY_K4_ADDENDUM = [
 
 /** For the onboarding agent: column L 'Orientation held' (Mo, 2026-11-24). */
 export const ONBOARDING_ORIENTATION_ADDENDUM = [
-  "ORIENTATION HELD RULE (Mo, 2026-11-24): the block is now A51:L78. Column L (header L50",
+  "ORIENTATION HELD RULE (Mo, 2026-11-24): the block is A51:L98 (48 rows, overflow line in A99,",
+  "since 2026-12-10). Column L (header L50",
   "'Orientation held') gets ☑ when the row's orientationHeld is true and ☐ when it is false.",
-  "Blank unused rows through L78. Rows whose management has ended are already removed by",
-  "get_ffl_onboarding; do not add them back.",
+  "Blank unused rows through L98. Rows whose management has ended, and homes already listed or",
+  "rented, are removed by get_ffl_onboarding; do not add them back. Listed homes that still",
+  "have an overdue step come back as listed_open_steps_line: AFTER blanking unused rows, write",
+  "it in column A of the first row after the roster (or in A99 after the overflow line when",
+  "all 48 rows are used), then read it back.",
 ].join(" ");
 
 /** For the ShowMojo agent: tenant-in-place flags on the to-list (Mo, 2026-11-24). */

@@ -1037,7 +1037,9 @@ const FFL_ONBOARDING_TOOL_DESC =
   "intake ('done' | '<n>%' | 'not started'), intakeDoneAt, orientation, inLeadSimple, onMarket, " +
   "pmOnlyWaiting, rented, stalled ({ stage, label, daysOverdue } or null), serviceTypeAssumed, " +
   "orientationHeld (column L: write ☑ when true, ☐ when false), leadsimpleApplies (false for TP_ONLY: " +
-  "write 'n/a (TP only)' in column G) }. Rows whose management end date " +
+  "write 'n/a (TP only)' in column G) }. listed_open_steps_line (string or null) names listed " +
+  "homes that left the roster with a step still overdue: write it verbatim in column A of the " +
+  "first row after the roster. Rows whose management end date " +
   "has passed are dropped automatically. " +
   "Rows are pre-sorted worst-first (most overdue, then longest-signed), so truncating the list " +
   "only ever drops HEALTHY rows. IMPORTANT: honour sources - if sources.showmojo_ok is false, the " +

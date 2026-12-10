@@ -1030,19 +1030,19 @@ async function getFflHomes(cfg: Cfg): Promise<unknown> {
 const FFL_ONBOARDING_TOOL_NAME = "get_ffl_onboarding";
 const FFL_ONBOARDING_TOOL_DESC =
   "Smart server-side aggregation: returns the owner-onboarding roster for the Company Numbers " +
-  "onboarding block - one row per owner-property, from signing until the property is ON THE MARKET " +
-  "or RENTED (rows that reach either are dropped automatically). Cohort = every OwnerIntake, " +
+  "onboarding block - one row per owner-property, from signing until the property is LISTED or " +
+  "RENTED, whichever comes first (the row shows that day, then drops automatically). Cohort = every OwnerIntake, " +
   "complete or not. Returns { in_flight, stalled_count, rows, exited, stall_thresholds, sources, " +
   "diagnostics, as_of, source }. Each row: { ownerName, propertyAddress, signedAt, daysSinceSigned, " +
   "intake ('done' | '<n>%' | 'not started'), intakeDoneAt, orientation, inLeadSimple, onMarket, " +
   "pmOnlyWaiting, rented, stalled ({ stage, label, daysOverdue } or null), serviceTypeAssumed, " +
-  "orientationHeld (column L: write ☑ when true, ☐ when false) }. Rows whose management end date " +
+  "orientationHeld (column L: write ☑ when true, ☐ when false), leadsimpleApplies (false for TP_ONLY: " +
+  "write 'n/a (TP only)' in column G) }. Rows whose management end date " +
   "has passed are dropped automatically. " +
   "Rows are pre-sorted worst-first (most overdue, then longest-signed), so truncating the list " +
   "only ever drops HEALTHY rows. IMPORTANT: honour sources - if sources.showmojo_ok is false, the " +
   "On Market column is UNKNOWN, not empty; leave it alone rather than writing a blank. Same for " +
-  "sources.rent_roll_ok and the Rented column. diagnostics.leadsimple_caveat documents a known " +
-  "false negative for TP_ONLY (listing-only) owners. " +
+  "sources.rent_roll_ok and the Rented column. " +
   "Source = /api/v1/analytics/ffl-onboarding. No arguments. Read-only.";
 const FFL_ONBOARDING_TOOL_SCHEMA = {
   type: "object" as const,

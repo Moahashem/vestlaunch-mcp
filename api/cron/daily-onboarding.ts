@@ -6,7 +6,12 @@
  *
  * Fills the Owner Onboarding block of the Company Numbers sheet: one row per
  * owner-property, from the day the agreement is signed until the property is
- * RENTED (removed the day after). Phase 5 of the White Glove Onboarding
+ * LISTED or RENTED, whichever comes first (removed the day after; Mo, 2026-12-10).
+ *
+ * ROWS: A51:L98 (48 rows, raised from 28 on 2026-12-10 because rows past 28
+ * were hidden behind the overflow line) with the overflow line in A99. Row 100
+ * starts the status ledger, and STALE_VALUE_RANGES already clears A51:L100 on
+ * every new tab, so nothing else lives in rows 79-99. Phase 5 of the White Glove Onboarding
  * blueprint — "no single status view of where each new client is in onboarding"
  * was gap #10 in that doc and went unbuilt for a year.
  *
@@ -72,10 +77,12 @@ const DEFAULT_PROMPT = [
   "status cell A120 FIRST: if it already shows roster=done for today, report it",
   "complete (see FINAL STEP) and stop. Otherwise write A49 (the title line with",
   "in_flight and stalled_count),",
-  "the row 50 headers, one row per roster entry across A51:L78 in the order given,",
-  "and A79 (the overflow line, or blank when 28 rows or fewer). BLANK any unused",
-  "rows through row 78 — today's tab is a copy of yesterday's, so stale owners",
-  "would otherwise linger. HONOR THE SOURCE GATES: if sources.showmojo_ok is false",
+  "the row 50 headers, one row per roster entry across A51:L98 in the order given,",
+  "and A99 (the overflow line, or blank when 48 rows or fewer). BLANK any unused",
+  "rows through row 98 (that includes the old A79 overflow line) — today's tab is a",
+  "copy of yesterday's, so stale owners would otherwise linger. When a row's",
+  "leadsimpleApplies is false (tenant placement only), write 'n/a (TP only)' in column G.",
+  "HONOR THE SOURCE GATES: if sources.showmojo_ok is false",
   "leave column H alone entirely, and if sources.rent_roll_ok is false leave column",
   "J alone — a blank there would read as 'nothing is listed / nothing is rented',",
   "which is worse than no answer. Then set A120 to roster=done, read the block back,",

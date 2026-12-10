@@ -152,8 +152,9 @@ export const ONBOARDING_ORIENTATION_ADDENDUM = [
   "'Orientation held') gets ☑ when the row's orientationHeld is true and ☐ when it is false.",
   "Blank unused rows through L98. Rows whose management has ended, and homes already listed or",
   "rented, are removed by get_ffl_onboarding; do not add them back. Listed homes that still",
-  "have an overdue step come back as listed_open_steps_line: write it in column A of the",
-  "first row after the roster (or in A99 after the overflow line when all 48 rows are used).",
+  "have an overdue step come back as listed_open_steps_line: AFTER blanking unused rows, write",
+  "it in column A of the first row after the roster (or in A99 after the overflow line when",
+  "all 48 rows are used), then read it back.",
 ].join(" ");
 
 /** For the ShowMojo agent: tenant-in-place flags on the to-list (Mo, 2026-11-24). */

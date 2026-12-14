@@ -77,6 +77,7 @@ export const TEMPLATE_CELLS: ReadonlyArray<{ cell: string; value: string }> = [
   { cell: "D16", value: '=IF(COUNT(D14:D15)<2,"",D14+D15)' },
   { cell: "E16", value: '=IF(COUNT(E14:E15)<2,"",E14+E15)' },
   { cell: "K3", value: "Doors added in AppFolio (this month)" },
+  { cell: "A11", value: "Combined (next 90 days)" },
   { cell: "A28", value: "" },
   { cell: "E34", value: "VestLaunch leads still in New Inquiry (30d)" },
   { cell: "L50", value: "Orientation held" },
@@ -125,6 +126,10 @@ export const CFA_BOUNDARIES_ADDENDUM = [
   "C11_pending_90d -> C11, D11_signed_90d -> D11 (counts) and F11_renewal_pct_90d -> F11 (percent).",
   "They are FFL (exactly today..+90) + Cranbrook (the 3 whole months that best cover that window, listed in",
   "combined.row11_inputs.windows.cranbrook_months), computed for you; null => leave BLANK. Never touch E11.",
+  "ROW 6 (Grok review, 2026-12-14): also write combined.cells.F6_combined_occupied -> F6 (a count) and",
+  "C6_combined_start_of_week_pct -> C6, D6_combined_start_of_month_pct -> D6, E6_combined_last_of_month_pct -> E6",
+  "(percents, from raw occupied and door counts). null => leave that cell as it is. Never average row 4 and row 5",
+  "percents yourself, and never write B6, G6 or H6.",
 ].join(" ");
 
 /** For the CF leads agent: tours row 36, the E34 label and the snapshot source tag (Mo, 2026-11-24). */
@@ -132,7 +137,8 @@ export const CF_LEADS_TOURS_ADDENDUM = [
   "TOURS + LABEL RULE (Mo, 2026-11-24): get_cf_lead_numbers now also returns tours.cells.",
   "Besides B35:E35, write tours.cells.B36_tours_this_week -> B36, C36_tours_this_month -> C36,",
   "D36_tours_last_month -> D36 in the same batch, then read back B35:E36. If tours.cells is null,",
-  "leave B36:D36 BLANK and still write the leads. E35 is 'VestLaunch leads still in New Inquiry",
+  "leave B36:D36 BLANK and still write the leads. A tours cell may be the text 'n/a' (tours were held in",
+  "that window but nobody recorded how they went): write 'n/a' exactly, never 0. E35 is 'VestLaunch leads still in New Inquiry",
   "(30d)' (the E34 label). These counts come from VestLaunch, not LeadSimple: if you save a metric",
   "snapshot, use source 'internal', never 'leadsimple'.",
 ].join(" ");
@@ -143,6 +149,8 @@ export const OCCUPANCY_K4_ADDENDUM = [
   "ffl-portfolio numbers (managed doors added to AppFolio this month, same rows as I4). K3 is its label.",
   "If it is null, leave K4 BLANK. It is informational only: never change how I4 or J4 are",
   "written.",
+  "ROW 6 (Grok review, 2026-12-14): never write C6, D6, E6 or F6, not even a blank; the CFA agent fills",
+  "them from raw counts. Write row 6 cell by cell, never as one B6:H6 row.",
 ].join(" ");
 
 /** For the onboarding agent: column L 'Orientation held' (Mo, 2026-11-24). */
@@ -155,6 +163,9 @@ export const ONBOARDING_ORIENTATION_ADDENDUM = [
   "have an overdue step come back as listed_open_steps_line: AFTER blanking unused rows, write",
   "it in column A of the first row after the roster (or in A99 after the overflow line when",
   "all 48 rows are used), then read it back.",
+  "STALL TEXT (2026-12-10): column K gets the row's stalled.text VERBATIM (e.g. 'orientation ·",
+  "2d late'), blank when stalled is null. The number is days PAST that step's due day, not days",
+  "since signing, so never rewrite it as 'Nd' alone.",
 ].join(" ");
 
 /** For the ShowMojo agent: tenant-in-place flags on the to-list (Mo, 2026-11-24). */

@@ -82,6 +82,8 @@ const DEFAULT_PROMPT = [
   "rows through row 98 (that includes the old A79 overflow line) — today's tab is a",
   "copy of yesterday's, so stale owners would otherwise linger. When a row's",
   "leadsimpleApplies is false (tenant placement only), write 'n/a (TP only)' in column G.",
+  "In column K write the row's stalled.text verbatim (e.g. 'orientation · 2d late'; days past",
+  "that step's due day), or blank when stalled is null.",
   "If listed_open_steps_line is non-null, write it VERBATIM in column A of the first row",
   "after the last roster row (still inside A51:A98) AFTER you blank the unused rows, so the",
   "blanking never wipes it; if all 48 rows are used, put it in A99 after the overflow line,",

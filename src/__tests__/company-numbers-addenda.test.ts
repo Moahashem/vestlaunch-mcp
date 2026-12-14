@@ -66,6 +66,13 @@ describe("Company Numbers 11/24 fixes (Mo)", () => {
     expect(v.L50).toBe("Orientation held");
     expect(v.A28).toBe("");
     expect(v.F6).toBe('=IF(COUNT(F4:F5)<2,"",F4+F5)');
+    expect(v.A11).toBe("Combined (next 90 days)");
+  });
+  it("row 6 comes from raw counts and only the CFA agent writes it; tours can be n/a", () => {
+    expect(CFA_BOUNDARIES_ADDENDUM).toMatch(/F6_combined_occupied -> F6.*C6_combined_start_of_week_pct -> C6.*D6.*E6/s);
+    expect(CFA_BOUNDARIES_ADDENDUM).toMatch(/never write B6, G6 or H6/);
+    expect(OCCUPANCY_K4_ADDENDUM).toMatch(/never write C6, D6, E6 or F6/);
+    expect(CF_LEADS_TOURS_ADDENDUM).toMatch(/'n\/a' exactly, never 0/);
   });
   it("each agent addendum names its cells and keeps blank-on-null", () => {
     expect(CFA_BOUNDARIES_ADDENDUM).toMatch(/C5.*D5.*E5.*C15.*F15.*C16.*F16/s);

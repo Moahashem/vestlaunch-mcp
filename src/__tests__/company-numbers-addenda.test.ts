@@ -96,6 +96,8 @@ describe("Company Numbers 11/24 fixes (Mo)", () => {
     expect(ONBOARDING_ORIENTATION_ADDENDUM).toMatch(/sheet\.title.*sheet\.headers.*sheet\.rows/s);
     expect(ONBOARDING_ORIENTATION_ADDENDUM).toMatch(/value_input_option RAW/);
     expect(ONBOARDING_ORIENTATION_ADDENDUM).toMatch(/Needs status check/);
+    expect(ONBOARDING_ORIENTATION_ADDENDUM).toMatch(/STOP there \(do not set A120/);
+    expect(ONBOARDING_ORIENTATION_ADDENDUM).toMatch(/Only after the\s+block write succeeds: set A120/);
     expect(SHOWMOJO_FLAGS_ADDENDUM).toMatch(/VACANT NOW — need to list.*NOTICE-UNRENTED — upcoming, tenant still in place/s);
     expect(CFA_BOUNDARIES_ADDENDUM).toMatch(/H44 RADAR WORDING.*F10.*F11.*two separate figures/s);
     expect(SHOWMOJO_FLAGS_ADDENDUM).toMatch(/D20 and E20 are unchanged/);

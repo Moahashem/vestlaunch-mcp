@@ -179,8 +179,9 @@ export const ONBOARDING_ORIENTATION_ADDENDUM = [
   "'10/21' stay text. There is NO 'Orientation held' column, NO stall column and NO 'Listed with open",
   "steps' footer any more: ignore listed_open_steps_line and never write column K or L except the",
   "empty strings above. 'Needs status check' is a real value: write it as is, never fill in a guess.",
-  "If `sheet` is missing or has an `error`, write nothing, leave A120 not-done for the next retry and",
-  "report it. Then set A120 to roster=done and read A49:J60 back.",
+  "If `sheet` is missing or has an `error`: write nothing, leave A120 not-done for the next retry,",
+  "report it, and STOP there (do not set A120 and do not call report_run_complete). Only after the",
+  "block write succeeds: set A120 to roster=done and read A49:J60 back.",
 ].join(" ");
 
 /** For the ShowMojo agent: tenant-in-place flags on the to-list (Mo, 2026-11-24). */

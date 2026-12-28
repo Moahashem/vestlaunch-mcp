@@ -63,14 +63,18 @@ describe("Company Numbers 11/24 fixes (Mo)", () => {
     const v = Object.fromEntries(TEMPLATE_CELLS.map((t) => [t.cell, t.value]));
     expect(v.E34).toBe("VestLaunch leads still in New Inquiry (30d)");
     expect(v.K3).toBe("Doors added in AppFolio (this month)");
-    expect(v.L50).toBe("Orientation held");
+    expect(v.L50).toBe("");
+    expect(v.K50).toBe("");
     expect(v.A28).toBe("");
-    expect(v.F6).toBe('=IF(COUNT(F4:F5)<2,"",F4+F5)');
+    expect(v.F6).toBe("=F4+F5");
+    expect(v.H6).toBe('=IFERROR((H4*G4+H5*G5)/(G4+G5),"")');
     expect(v.A11).toBe("Combined (next 90 days)");
   });
   it("row 6 comes from raw counts and only the CFA agent writes it; tours can be n/a", () => {
-    expect(CFA_BOUNDARIES_ADDENDUM).toMatch(/F6_combined_occupied -> F6.*C6_combined_start_of_week_pct -> C6.*D6.*E6/s);
-    expect(CFA_BOUNDARIES_ADDENDUM).toMatch(/never write B6, G6 or H6/);
+    expect(CFA_BOUNDARIES_ADDENDUM).toMatch(/C6_combined_start_of_week_pct -> C6.*D6.*E6/s);
+    expect(CFA_BOUNDARIES_ADDENDUM).not.toMatch(/F6_combined_occupied -> F6/);
+    expect(CFA_BOUNDARIES_ADDENDUM).toMatch(/never\s+write B6, F6, G6 or H6/);
+    expect(OCCUPANCY_K4_ADDENDUM).toMatch(/never write H6 either/);
     expect(OCCUPANCY_K4_ADDENDUM).toMatch(/never write C6, D6, E6 or F6/);
     expect(CF_LEADS_TOURS_ADDENDUM).toMatch(/'n\/a' exactly, never 0/);
   });
@@ -88,7 +92,14 @@ describe("Company Numbers 11/24 fixes (Mo)", () => {
     expect(ONBOARDING_ORIENTATION_ADDENDUM).toMatch(/A51:L98/);
     expect(ONBOARDING_ORIENTATION_ADDENDUM).toMatch(/A99/);
     expect(ONBOARDING_ORIENTATION_ADDENDUM).not.toMatch(/L78/);
-    expect(ONBOARDING_ORIENTATION_ADDENDUM).toMatch(/listed_open_steps_line/);
+    expect(ONBOARDING_ORIENTATION_ADDENDUM).toMatch(/ignore listed_open_steps_line/);
+    expect(ONBOARDING_ORIENTATION_ADDENDUM).toMatch(/sheet\.title.*sheet\.headers.*sheet\.rows/s);
+    expect(ONBOARDING_ORIENTATION_ADDENDUM).toMatch(/value_input_option RAW/);
+    expect(ONBOARDING_ORIENTATION_ADDENDUM).toMatch(/Needs status check/);
+    expect(ONBOARDING_ORIENTATION_ADDENDUM).toMatch(/STOP there \(do not set A120/);
+    expect(ONBOARDING_ORIENTATION_ADDENDUM).toMatch(/Only after the\s+block write succeeds: set A120/);
+    expect(SHOWMOJO_FLAGS_ADDENDUM).toMatch(/VACANT NOW — need to list.*NOTICE-UNRENTED — upcoming, tenant still in place/s);
+    expect(CFA_BOUNDARIES_ADDENDUM).toMatch(/H44 RADAR WORDING.*F10.*F11.*two separate figures/s);
     expect(SHOWMOJO_FLAGS_ADDENDUM).toMatch(/D20 and E20 are unchanged/);
     expect(SHOWMOJO_FLAGS_ADDENDUM).toMatch(/days vacant/);
   });

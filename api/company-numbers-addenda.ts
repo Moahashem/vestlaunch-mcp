@@ -68,7 +68,9 @@ export const CLEAR_STALE_ADDENDUM = [
  * Zapier path the steward writes them right after the stale clear.
  */
 export const TEMPLATE_CELLS: ReadonlyArray<{ cell: string; value: string }> = [
-  { cell: "F6", value: '=IF(COUNT(F4:F5)<2,"",F4+F5)' },
+  // F6 = plain =F4+F5 and C6:F6 unmerged (Lando, 2026-12-28); no agent writes F6 any more.
+  { cell: "F6", value: "=F4+F5" },
+  { cell: "H6", value: '=IFERROR((H4*G4+H5*G5)/(G4+G5),"")' },
   { cell: "C6", value: '=IFERROR(IF(COUNT(C4:C5,$G4:$G5)<4,"",(C4*$G4+C5*$G5)/($G4+$G5)),"")' },
   { cell: "D6", value: '=IFERROR(IF(COUNT(D4:D5,$G4:$G5)<4,"",(D4*$G4+D5*$G5)/($G4+$G5)),"")' },
   { cell: "E6", value: '=IFERROR(IF(COUNT(E4:E5,$G4:$G5)<4,"",(E4*$G4+E5*$G5)/($G4+$G5)),"")' },
@@ -80,7 +82,9 @@ export const TEMPLATE_CELLS: ReadonlyArray<{ cell: string; value: string }> = [
   { cell: "A11", value: "Combined (next 90 days)" },
   { cell: "A28", value: "" },
   { cell: "E34", value: "VestLaunch leads still in New Inquiry (30d)" },
-  { cell: "L50", value: "Orientation held" },
+  // Onboarding block is A..J since 2026-12-28: the old K/L headers are blanked.
+  { cell: "K50", value: "" },
+  { cell: "L50", value: "" },
 ];
 
 /** values:batchUpdate body for the template cells, as the exact JSON string the steward sends. */
@@ -126,10 +130,15 @@ export const CFA_BOUNDARIES_ADDENDUM = [
   "C11_pending_90d -> C11, D11_signed_90d -> D11 (counts) and F11_renewal_pct_90d -> F11 (percent).",
   "They are FFL (exactly today..+90) + Cranbrook (the 3 whole months that best cover that window, listed in",
   "combined.row11_inputs.windows.cranbrook_months), computed for you; null => leave BLANK. Never touch E11.",
-  "ROW 6 (Grok review, 2026-12-14): also write combined.cells.F6_combined_occupied -> F6 (a count) and",
-  "C6_combined_start_of_week_pct -> C6, D6_combined_start_of_month_pct -> D6, E6_combined_last_of_month_pct -> E6",
-  "(percents, from raw occupied and door counts). null => leave that cell as it is. Never average row 4 and row 5",
-  "percents yourself, and never write B6, G6 or H6.",
+  "ROW 6 (Grok review, 2026-12-14; F6 changed 2026-12-28): write C6_combined_start_of_week_pct -> C6,",
+  "D6_combined_start_of_month_pct -> D6, E6_combined_last_of_month_pct -> E6 (percents, from raw occupied and",
+  "door counts). null => leave that cell as it is. Never average row 4 and row 5 percents yourself, and never",
+  "write B6, F6, G6 or H6: F6 is the formula =F4+F5 and H6 the weighted future trend formula, both on the template.",
+  "Write row 6 cell by cell (C6, D6, E6 separately), never as one range, and never merge cells.",
+  "H44 RADAR WORDING (Lando, 2026-12-28): CFA's renewal rate is F10 (this month, CFA only). The combined",
+  "90-day rate is F11, with B11 leases expiring and D11 signed (FFL and Cranbrook together). Always state them",
+  "as two separate figures, e.g. \"CFA's renewal rate is 45.2%. Separately, the combined FFL+CFA 90-day renewal",
+  "rate is 39.4% (66 leases expiring, 26 signed).\" Never call F11 CFA's rate and never blend the two.",
 ].join(" ");
 
 /** For the CF leads agent: tours row 36, the E34 label and the snapshot source tag (Mo, 2026-11-24). */
@@ -150,22 +159,29 @@ export const OCCUPANCY_K4_ADDENDUM = [
   "If it is null, leave K4 BLANK. It is informational only: never change how I4 or J4 are",
   "written.",
   "ROW 6 (Grok review, 2026-12-14): never write C6, D6, E6 or F6, not even a blank; the CFA agent fills",
-  "them from raw counts. Write row 6 cell by cell, never as one B6:H6 row.",
+  "C6:E6 from raw counts. Write row 6 cell by cell, never as one B6:H6 row.",
+  "H6 (2026-12-28): never write H6 either, not even a TEXT() value: it is the template formula",
+  "=IFERROR((H4*G4+H5*G5)/(G4+G5),\"\"), and F6 is =F4+F5. Write H4 and H5 as plain numbers, not text.",
 ].join(" ");
 
-/** For the onboarding agent: column L 'Orientation held' (Mo, 2026-11-24). */
+/**
+ * For the onboarding agent (Lando, 2026-12-28; Mo approved "Update it. I want useful
+ * information each morning. Not stale"). The block is written from get_ffl_onboarding's
+ * ready-made `sheet` object; the old columns K/L and the footer are gone.
+ */
 export const ONBOARDING_ORIENTATION_ADDENDUM = [
-  "ORIENTATION HELD RULE (Mo, 2026-11-24): the block is A51:L98 (48 rows, overflow line in A99,",
-  "since 2026-12-10). Column L (header L50",
-  "'Orientation held') gets ☑ when the row's orientationHeld is true and ☐ when it is false.",
-  "Blank unused rows through L98. Rows whose management has ended, and homes already listed or",
-  "rented, are removed by get_ffl_onboarding; do not add them back. Listed homes that still",
-  "have an overdue step come back as listed_open_steps_line: AFTER blanking unused rows, write",
-  "it in column A of the first row after the roster (or in A99 after the overflow line when",
-  "all 48 rows are used), then read it back.",
-  "STALL TEXT (2026-12-10): column K gets the row's stalled.text VERBATIM (e.g. 'orientation ·",
-  "2d late'), blank when stalled is null. The number is days PAST that step's due day, not days",
-  "since signing, so never rewrite it as 'Nd' alone.",
+  "ONBOARDING BLOCK RULE (2026-12-28, replaces the 11/24 and 12/10 rules): the block is A49:J98, built",
+  "for you in get_ffl_onboarding's `sheet` object. Write it EXACTLY as given, never re-sort, recount or",
+  "reword: A49 = sheet.title; A50:L50 = sheet.headers (10 cells) then two empty strings; A51:L98 = one row",
+  "per sheet.rows entry in order (10 cells, then two empty strings for K and L), then all-empty rows until",
+  "row 98 so yesterday's owners never linger; A99 = '' (or, only when sheet.rows has more than 48 rows,",
+  "'+N more not shown'). Send it as ONE sheets_batch_update with value_input_option RAW so dates like",
+  "'10/21' stay text. There is NO 'Orientation held' column, NO stall column and NO 'Listed with open",
+  "steps' footer any more: ignore listed_open_steps_line and never write column K or L except the",
+  "empty strings above. 'Needs status check' is a real value: write it as is, never fill in a guess.",
+  "If `sheet` is missing or has an `error`: write nothing, leave A120 not-done for the next retry,",
+  "report it, and STOP there (do not set A120 and do not call report_run_complete). Only after the",
+  "block write succeeds: set A120 to roster=done and read A49:J60 back.",
 ].join(" ");
 
 /** For the ShowMojo agent: tenant-in-place flags on the to-list (Mo, 2026-11-24). */
@@ -174,6 +190,8 @@ export const SHOWMOJO_FLAGS_ADDENDUM = [
   "(AppFolio shows a tenant on a current lease, or the owner said PM-only with a tenant in",
   "place), and every line now carries 'N days vacant (since <basis> M/D/YYYY)' (Mo, 10:41 AM).",
   "Former tenants (moved out or Past) never flag. Write the block verbatim, flags and days",
-  "vacant included. D20 and E20 are unchanged: write",
+  "vacant included. Since 2026-12-28 the block has two sections, 'VACANT NOW — need to list (N):' and",
+  "'NOTICE-UNRENTED — upcoming, tenant still in place (N):', already sorted: write it verbatim, never",
+  "re-sort or merge them. D20 and E20 are unchanged: write",
   "homes_to_list and fmr_potential exactly as returned.",
 ].join(" ");

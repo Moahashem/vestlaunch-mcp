@@ -1042,6 +1042,11 @@ const FFL_ONBOARDING_TOOL_DESC =
   "homes that left the roster with a step still overdue: write it verbatim in column A of the " +
   "first row after the roster. Rows whose management end date " +
   "has passed are dropped automatically. " +
+  "SHEET BLOCK (2026-12-28): `sheet` = { title, headers (10), rows (ready-to-write 10-cell arrays: Owner, " +
+  "Property, Signed, Days, W-9 / Intake, Orientation, In LeadSimple, Type, Next Step Owner, Status / Waiting On; " +
+  "oldest signing first), in_flight, stalled, owner_cancelling, canceled (left out), leadsimple, detail }. " +
+  "The Company Numbers onboarding block is written from `sheet` verbatim; columns K/L and " +
+  "listed_open_steps_line are retired there. " +
   "Rows are pre-sorted worst-first (most overdue, then longest-signed), so truncating the list " +
   "only ever drops HEALTHY rows. IMPORTANT: honour sources - if sources.showmojo_ok is false, the " +
   "On Market column is UNKNOWN, not empty; leave it alone rather than writing a blank. Same for " +

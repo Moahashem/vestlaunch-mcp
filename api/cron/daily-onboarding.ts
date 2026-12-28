@@ -8,6 +8,10 @@
  * owner-property, from the day the agreement is signed until the property is
  * LISTED or RENTED, whichever comes first (removed the day after; Mo, 2026-12-10).
  *
+ * LAYOUT (2026-12-28, Lando; Mo: "I want useful information each morning. Not stale"):
+ * A49 title, A50:J50 headers, A51:J98 rows, all from the endpoint's ready-made `sheet`
+ * object (ffl-crm src/lib/intake/onboarding-sheet.ts). Columns K and L are retired.
+ *
  * ROWS: A51:L98 (48 rows, raised from 28 on 2026-12-10 because rows past 28
  * were hidden behind the overflow line) with the overflow line in A99. Row 100
  * starts the status ledger, and STALE_VALUE_RANGES already clears A51:L100 on
@@ -70,31 +74,19 @@ const DEFAULT_AGENT_ID = "agent_01RzwVEvhrWQ7grSGtpwvRy8";
 
 const DEFAULT_PROMPT = [
   "Run your daily Owner Onboarding block update for today (America/Chicago).",
-  "Call your get_ffl_onboarding tool ONCE (no arguments) — do NOT compute or",
-  "re-sort anything yourself; the roster arrives finished and pre-sorted worst-first.",
+  "Call your get_ffl_onboarding tool ONCE (no arguments) — do NOT compute, re-sort or",
+  "reword anything yourself; the block arrives finished in its `sheet` object (title,",
+  "headers, rows already oldest first, statuses and next step owners from LeadSimple).",
   "Confirm today's tab (M.D.2026, no zero padding) ALREADY EXISTS in the Company",
   "Numbers sheet; do NOT create it — if it is missing, STOP and report. Read your",
   "status cell A120 FIRST: if it already shows roster=done for today, report it",
-  "complete (see FINAL STEP) and stop. Otherwise write A49 (the title line with",
-  "in_flight and stalled_count),",
-  "the row 50 headers, one row per roster entry across A51:L98 in the order given,",
-  "and A99 (the overflow line, or blank when 48 rows or fewer). BLANK any unused",
-  "rows through row 98 (that includes the old A79 overflow line) — today's tab is a",
-  "copy of yesterday's, so stale owners would otherwise linger. When a row's",
-  "leadsimpleApplies is false (tenant placement only), write 'n/a (TP only)' in column G.",
-  "In column K write the row's stalled.text verbatim (e.g. 'orientation · 2d late'; days past",
-  "that step's due day), or blank when stalled is null.",
-  "If listed_open_steps_line is non-null, write it VERBATIM in column A of the first row",
-  "after the last roster row (still inside A51:A98) AFTER you blank the unused rows, so the",
-  "blanking never wipes it; if all 48 rows are used, put it in A99 after the overflow line,",
-  "on a new line. Read that cell back to confirm it. It lists listed homes that left the",
-  "roster with a step still overdue, so they stay visible until that step is done.",
-  "HONOR THE SOURCE GATES: if sources.showmojo_ok is false",
-  "leave column H alone entirely, and if sources.rent_roll_ok is false leave column",
-  "J alone — a blank there would read as 'nothing is listed / nothing is rented',",
-  "which is worse than no answer. Then set A120 to roster=done, read the block back,",
-  "and report what you wrote. If the tool fails, write nothing, leave A120 not-done",
-  "for the next retry, and report the failure clearly.",
+  "complete (see FINAL STEP) and stop. Otherwise write the block exactly as the",
+  "ONBOARDING BLOCK RULE below says (A49 title, A50 headers, A51:L98 rows padded with",
+  "blanks, A99), in ONE sheets_batch_update with value_input_option RAW. Then set A120",
+  "to roster=done, read the block back, and report what you wrote, including",
+  "sheet.in_flight, sheet.stalled, sheet.owner_cancelling, every sheet.canceled entry",
+  "(left out as canceled or withdrawn) and any sheet.leadsimple.errors. If the tool",
+  "fails, write nothing, leave A120 not-done for the next retry, and report the failure clearly.",
   "FINAL STEP — when (and only when) every item in your scope is done for today (written now",
   "or verified already done), call report_run_complete with agent_key 'onboarding' and a one-line",
   "detail: it stands down today's remaining retry crons. Best-effort: if that tool is missing",
